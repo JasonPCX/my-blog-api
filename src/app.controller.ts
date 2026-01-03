@@ -11,9 +11,6 @@ export class AppController {
 
   @Get()
   getHello(): string {
-    const myVar = this.configService.get<string>('MY_VAR');
-    console.log(myVar);
-
     return this.appService.getHello();
   }
 }
