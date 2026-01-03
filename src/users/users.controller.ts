@@ -4,10 +4,10 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
-  Put,
 } from '@nestjs/common';
-import { CreateUserDTO, UpdateUserDTO } from './users.dto';
+import { CreateUserDTO, UpdateUserDTO } from './dto/users.dto';
 import { UsersService } from './users.service';
 
 @Controller('users')
@@ -29,7 +29,7 @@ export class UsersController {
     return this.usersService.create(body);
   }
 
-  @Put(':id')
+  @Patch(':id')
   updateUser(@Param('id') id: string, @Body() body: UpdateUserDTO) {
     return this.usersService.update(id, body);
   }
@@ -37,5 +37,10 @@ export class UsersController {
   @Delete(':id')
   removeUser(@Param('id') id: string) {
     this.usersService.remove(id);
+  }
+
+  @Get(':id/profile')
+  getUserProfileByUserId(@Param('id') id: string) {
+    return this.usersService.getUserProfileByUserId(id);
   }
 }
