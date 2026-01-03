@@ -1,0 +1,21 @@
+services:
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
+    #volumes:
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    environment:
+      POSTGRES_PASSWORD: superstrongpwd
+      POSTGRES_DB: blog_db
+    volumes:
+      - "./data/pgdata:/var/lib/postgresql"
+    ports:
+      - "54320:5432"
+    user: "${UID}:${GID}"
