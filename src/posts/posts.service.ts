@@ -1,0 +1,82 @@
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { CreatePostDto } from './dto/create-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Post } from './entities/post.entity';
+import { Repository } from 'typeorm';
+
+@Injectable()
+export class PostsService {
+  private readonly logger = new Logger(PostsService.name, { timestamp: true });
+
+  constructor(
+    @InjectRepository(Post)
+    private readonly postsRepository: Repository<Post>,
+  ) {}
+  async create(createPostDto: CreatePostDto) {
+    try {
+      const newPost = await this.postsRepository.save({
+        ...createPostDto,
+        user: {
+          id: createPostDto.userId,
+        },
+      });
+      return newPost;
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        this.logger.error(error.message);
+      }
+      throw new BadRequestException('Error while trying to create a post');
+    }
+  }
+
+  async findAll() {
+    const posts = await this.postsRepository.find({
+      relations: ['user', 'user.profile'],
+    });
+    return posts;
+  }
+
+  async findOne(id: string) {
+    const post = await this.postsRepository.findOne({
+      where: { id },
+      relations: ['user', 'user.profile'],
+    });
+    if (!post) {
+      throw new NotFoundException(`Post with id ${id} not found`);
+    }
+    return post;
+  }
+
+  async update(id: string, updatePostDto: UpdatePostDto) {
+    const post = await this.postsRepository.findOne({ where: { id } });
+    if (!post) {
+      throw new NotFoundException(`Post with id ${id} not found`);
+    }
+
+    try {
+      const mergedChanges = this.postsRepository.merge(post, updatePostDto);
+      const updatedPost = await this.postsRepository.save(mergedChanges);
+      return updatedPost;
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        this.logger.error(error.message);
+      }
+      throw new BadRequestException('Error while trying to update a post');
+    }
+  }
+
+  async remove(id: string) {
+    const post = await this.postsRepository.findOne({ where: { id } });
+    if (!post) {
+      throw new NotFoundException(`Post with id ${id} not found`);
+    }
+
+    await this.postsRepository.delete(id);
+  }
+}
