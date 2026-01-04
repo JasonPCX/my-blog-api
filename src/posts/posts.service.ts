@@ -25,6 +25,9 @@ export class PostsService {
         user: {
           id: createPostDto.userId,
         },
+        categories: createPostDto.categoryIds?.map((categoryId) => ({
+          id: categoryId,
+        })),
       });
       return newPost;
     } catch (error: unknown) {
@@ -37,7 +40,7 @@ export class PostsService {
 
   async findAll() {
     const posts = await this.postsRepository.find({
-      relations: ['user', 'user.profile'],
+      relations: ['user', 'user.profile', 'categories'],
     });
     return posts;
   }
@@ -45,7 +48,7 @@ export class PostsService {
   async findOne(id: string) {
     const post = await this.postsRepository.findOne({
       where: { id },
-      relations: ['user', 'user.profile'],
+      relations: ['user', 'user.profile', 'categories'],
     });
     if (!post) {
       throw new NotFoundException(`Post with id ${id} not found`);

@@ -1,4 +1,5 @@
 import {
+  IsArray,
   IsBoolean,
   IsNotEmpty,
   IsOptional,
@@ -30,4 +31,9 @@ export class CreatePostDto {
   @IsUUID('4')
   @IsNotEmpty()
   userId: string;
+
+  @IsArray()
+  @IsUUID('4', { each: true })
+  @IsOptional()
+  categoryIds?: string[];
 }
