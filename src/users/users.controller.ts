@@ -43,4 +43,9 @@ export class UsersController {
   getUserProfileByUserId(@Param('id') id: string) {
     return this.usersService.getUserProfileByUserId(id);
   }
+
+  @Get(':id/posts')
+  getUserPostsByUserId(@Param('id') id: string) {
+    return this.usersService.getUserPostsByUserId(id);
+  }
 }

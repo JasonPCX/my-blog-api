@@ -100,4 +100,15 @@ export class UsersService {
     }
     return user;
   }
+
+  async getUserPostsByUserId(id: string) {
+    const user = await this.usersRepository.findOne({
+      where: { id },
+      relations: ['posts'],
+    });
+    if (!user) {
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
+    return user;
+  }
 }
