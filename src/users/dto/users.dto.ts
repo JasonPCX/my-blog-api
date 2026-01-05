@@ -6,15 +6,17 @@ import {
   ValidateNested,
   IsNotEmptyObject,
 } from 'class-validator';
-import { PartialType, OmitType } from '@nestjs/mapped-types';
+import { PartialType, OmitType, ApiProperty } from '@nestjs/swagger';
 import { CreateProfileDTO, UpdateProfileDTO } from './profile.dto';
 
-export class CreateUserDTO {
+export class CreateUserDto {
   @IsEmail()
   @IsNotEmpty()
+  @ApiProperty({ description: 'Email address of the user' })
   email: string;
 
   @IsStrongPassword()
+  @ApiProperty({ description: 'Password of the user' })
   password: string;
 
   @ValidateNested()
@@ -23,8 +25,8 @@ export class CreateUserDTO {
   profile: CreateProfileDTO;
 }
 
-export class UpdateUserDTO extends PartialType(
-  OmitType(CreateUserDTO, ['profile'] as const),
+export class UpdateUserDto extends PartialType(
+  OmitType(CreateUserDto, ['profile'] as const),
 ) {
   profile: UpdateProfileDTO;
 }
