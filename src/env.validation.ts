@@ -26,6 +26,10 @@ class EnvironmentVariables {
   @Max(65535)
   PORT: number;
 
+  @IsString()
+  @IsNotEmpty()
+  JWT_SECRET_KEY: string;
+
   @IsNotEmpty()
   @IsString()
   DB_HOST: string;
@@ -38,12 +42,15 @@ class EnvironmentVariables {
   @IsNotEmpty()
   @IsString()
   DB_USERNAME: string;
+
   @IsNotEmpty()
   @IsString()
   DB_PASSWORD: string;
+
   @IsNotEmpty()
   @IsString()
   DB_NAME: string;
+
   @IsNotEmpty()
   @IsBoolean()
   DB_SYNCHRONIZE: boolean;

@@ -1,11 +1,17 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from 'src/users/users.service';
 import { compare } from 'bcrypt';
-import { User } from '../users/entities/user.entity';
+import { JwtService } from '@nestjs/jwt';
+
+import { UsersService } from '../../users/users.service';
+import { User } from '../../users/entities/user.entity';
+import { Payload } from '../models/payload.model';
 
 @Injectable()
 export class AuthService {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private usersService: UsersService,
+    private jwtService: JwtService,
+  ) {}
 
   async validateUser(email: string, pass: string): Promise<User> {
     const user = await this.usersService.getUserByEmail(email);
@@ -17,5 +23,11 @@ export class AuthService {
       throw new UnauthorizedException('User or password is incorrect');
     }
     return user;
+  }
+
+  generateAccessToken(user: User) {
+    const payload: Payload = { email: user.email, sub: user.id };
+    const accessToken = this.jwtService.sign(payload);
+    return accessToken;
   }
 }

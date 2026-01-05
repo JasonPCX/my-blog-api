@@ -35,8 +35,8 @@ export class UsersController {
   }
 
   @Delete(':id')
-  removeUser(@Param('id') id: string) {
-    this.usersService.remove(id);
+  async removeUser(@Param('id') id: string) {
+    return await this.usersService.remove(id);
   }
 
   @Get(':id/profile')
