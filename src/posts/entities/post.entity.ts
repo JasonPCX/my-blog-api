@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { User } from '../../users/entitites/user.entity';
+import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 @Entity({
   name: 'posts',
