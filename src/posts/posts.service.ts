@@ -18,12 +18,12 @@ export class PostsService {
     @InjectRepository(Post)
     private readonly postsRepository: Repository<Post>,
   ) {}
-  async create(createPostDto: CreatePostDto) {
+  async create(createPostDto: CreatePostDto, userId: string) {
     try {
       const newPost = await this.postsRepository.save({
         ...createPostDto,
         user: {
-          id: createPostDto.userId,
+          id: userId,
         },
         categories: createPostDto.categoryIds?.map((categoryId) => ({
           id: categoryId,
