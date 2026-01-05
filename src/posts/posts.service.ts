@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,6 +10,7 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Post } from './entities/post.entity';
 import { Repository } from 'typeorm';
+import { OpenAiService } from 'src/ai/services/openai.service';
 
 @Injectable()
 export class PostsService {
@@ -17,6 +19,7 @@ export class PostsService {
   constructor(
     @InjectRepository(Post)
     private readonly postsRepository: Repository<Post>,
+    private openaiService: OpenAiService,
   ) {}
   async create(createPostDto: CreatePostDto, userId: string) {
     try {
@@ -81,5 +84,26 @@ export class PostsService {
     }
 
     await this.postsRepository.delete(id);
+  }
+
+  async publish(id: string, userId: string) {
+    const post = await this.findOne(id);
+    if (post.user.id !== userId) {
+      throw new ForbiddenException('You are not allowed to publish this post');
+    }
+    if (!post.content || !post.title || post.categories.length === 0) {
+      throw new BadRequestException(
+        'Post content, title and at least one category are required',
+      );
+    }
+    const summary = await this.openaiService.generateSummary(post.content);
+    const image = await this.openaiService.generateImage(summary);
+    const changes = this.postsRepository.merge(post, {
+      isDraft: false,
+      summary,
+      coverImage: image,
+    });
+    const updatedPost = await this.postsRepository.save(changes);
+    return this.findOne(updatedPost.id);
   }
 }

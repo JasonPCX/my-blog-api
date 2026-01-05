@@ -8,6 +8,7 @@ import {
   Delete,
   UseGuards,
   Req,
+  Put,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -89,5 +90,13 @@ export class PostsController {
   })
   remove(@Param('id') id: string) {
     return this.postsService.remove(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put(':id/publish')
+  publish(@Param('id') id: string, @Req() req: Request) {
+    const payload = req.user as AuthInfo;
+    const userId = payload.userId;
+    return this.postsService.publish(id, userId);
   }
 }

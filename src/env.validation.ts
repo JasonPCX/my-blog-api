@@ -54,6 +54,9 @@ class EnvironmentVariables {
   @IsNotEmpty()
   @IsBoolean()
   DB_SYNCHRONIZE: boolean;
+
+  @IsString()
+  OPENAI_API_KEY: string;
 }
 
 export type TEnvironmentVariables = InstanceType<typeof EnvironmentVariables>;
