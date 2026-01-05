@@ -5,7 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import * as bcrypt from 'bcrypt';
 
 import { CreateUserDTO, UpdateUserDTO } from './dto/users.dto';
 import { User } from './entitites/user.entity';
@@ -13,7 +12,6 @@ import { Repository } from 'typeorm';
 
 @Injectable()
 export class UsersService {
-  private saltOrRounds = 10;
   private readonly logger = new Logger(UsersService.name, { timestamp: true });
   constructor(
     @InjectRepository(User)
@@ -35,15 +33,7 @@ export class UsersService {
 
   async create(body: CreateUserDTO) {
     try {
-      const hashedPassword = await bcrypt.hash(
-        body.password,
-        this.saltOrRounds,
-      );
-
-      const userToCreate = this.usersRepository.create({
-        ...body,
-        password: hashedPassword,
-      });
+      const userToCreate = this.usersRepository.create(body);
 
       const newUser = await this.usersRepository.save(userToCreate);
 
@@ -67,10 +57,6 @@ export class UsersService {
     }
 
     try {
-      if (body.password) {
-        body.password = await bcrypt.hash(body.password, this.saltOrRounds);
-      }
-
       const userWithChanges = this.usersRepository.merge(user, body);
       const updatedUser = await this.usersRepository.save(userWithChanges);
       return updatedUser;
